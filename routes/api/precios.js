@@ -110,7 +110,9 @@ function createRouter({
 
         let zone = "peninsular";
         try {
-            zone = normalizeZone(req.query.zone);
+            // Keep the zone *name*: buildProviderUrl normalizes it again, and passing the
+            // config object made every zone fall back to "peninsular".
+            zone = normalizeZone(req.query.zone).geo_limit;
         } catch (error) {
             return res.status(400).json({
                 error: { code: "invalid_zone", message: "zone must be one of peninsular, canarias, baleares, ceuta or melilla" }

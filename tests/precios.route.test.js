@@ -267,3 +267,18 @@ describe("GET /api/precios day contract", () => {
         });
     });
 });
+
+describe("GET /api/precios zone forwarding", () => {
+    for (const [zone, geoIds] of [["peninsular", "8741"], ["canarias", "8742"], ["baleares", "8743"], ["ceuta", "8744"], ["melilla", "8745"]]) {
+        it(`asks the provider for the ${zone} system when zone=${zone}`, async () => {
+            const urls = [];
+            const response = await request(`/api/precios?day=today&zone=${zone}`, {
+                provider: async ({ url }) => { urls.push(new URL(url)); return providerPayload("2024-01-15"); }
+            });
+            assert.equal(response.status, 200);
+            assert.equal(urls.length, 1);
+            assert.equal(urls[0].searchParams.get("geo_limit"), zone);
+            assert.equal(urls[0].searchParams.get("geo_ids"), geoIds);
+        });
+    }
+});
